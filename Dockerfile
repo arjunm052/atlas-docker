@@ -1,13 +1,13 @@
 # Stage 1: Build the Go binary
-FROM --platform=$BUILDPLATFORM golang:1.22 AS builder
-ARG TARGETOS
-ARG TARGETARCH
-ENV CGO_ENABLED=0
+FROM --platform=$TARGETPLATFORM golang:1.22 AS builder
+ENV CGO_ENABLED=1
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY config/atlas_go /app
 
-RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o atlas .
+RUN go build -trimpath -ldflags="-s -w" -o atlas .
 
 # Stage 2: Final runtime image
 FROM python:3.11-slim
